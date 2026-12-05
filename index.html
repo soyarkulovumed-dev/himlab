@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f9d8f%27/%3E%3Cpath d=%27M12 6h8v2h-1v6l6 10a2 2 0 0 1-2 3H9a2 2 0 0 1-2-3l6-10V8h-1z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+  <title>ХимЛаб — химия, которую можно потрогать</title>
+  <meta name="description" content="Интерактивный помощник учителя химии для доски: 3D-атомы и решётки, виртуальные опыты, таблица Менделеева. 8–11 классы.">
+  <script src="js/theme.js?v=202612051953"></script>
+  <link rel="stylesheet" href="css/style.css?v=202612051953">
+  <link rel="stylesheet" href="css/home.css?v=202612051953">
+</head>
+<body class="app" data-root="./" data-page="home">
+  <header id="site-header"></header>
+
+  <main class="app-main home">
+    <section class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">Химия 8–11 класс · для интерактивной доски</div>
+        <h1>Хим<span class="grad-text">Лаб</span></h1>
+        <p>Крутите атомы в 3D, смешивайте вещества без реактивов и смотрите, как всё устроено на самом деле.</p>
+        <div class="hero-grades" id="hero-grades" role="group" aria-label="Выберите класс">
+          <button type="button" data-g="8" style="--c:var(--g8)"><b>8</b><span>класс</span></button>
+          <button type="button" data-g="9" style="--c:var(--g9)"><b>9</b><span>класс</span></button>
+          <button type="button" data-g="10" style="--c:var(--g10)"><b>10</b><span>класс</span></button>
+          <button type="button" data-g="11" style="--c:var(--g11)"><b>11</b><span>класс</span></button>
+        </div>
+      </div>
+      <div class="hero-atom"><canvas id="hero-3d" aria-label="Вращающаяся 3D-модель атома углерода"></canvas></div>
+    </section>
+
+    <section class="topics" id="topics" aria-live="polite"></section>
+    <div class="home-foot" id="home-foot"></div>
+  </main>
+
+  <script src="data/config.js?v=202612051953"></script>
+  <script src="data/elements.js?v=202612051953"></script>
+  <script src="js/chem.js?v=202612051953"></script>
+  <script src="data/curriculum.js?v=202612051953"></script>
+  <script src="js/viewer3d.js?v=202612051953"></script>
+  <script src="js/builders.js?v=202612051953"></script>
+  <script src="js/app.js?v=202612051953"></script>
+  <script src="js/home.js?v=202612051953"></script>
+</body>
+</html>

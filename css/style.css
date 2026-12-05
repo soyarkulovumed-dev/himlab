@@ -1,0 +1,229 @@
+/* ХимЛаб — дизайн-система. Сайт рассчитан на интерактивную доску: крупные элементы, касания,
+   страницы помещаются на экран без прокрутки. Все размеры в rem; корневой размер растёт с шириной экрана. */
+
+:root {
+  --bg: #090a1c;
+  --bg2: #101230;
+  --surface: rgba(255, 255, 255, .06);
+  --surface-solid: #171a3b;
+  --surface2: rgba(255, 255, 255, .11);
+  --text: #f5f6ff;
+  --muted: #a9aed8;
+  --line: rgba(255, 255, 255, .13);
+  --brand: #2ef2c2;
+  --brand-ink: #04211b;
+  --brand2: #8b6bff;
+  --pink: #ff4d9d;
+  --yellow: #ffd23f;
+  --good: #34d399;
+  --good-bg: rgba(52, 211, 153, .16);
+  --bad: #fb7185;
+  --bad-bg: rgba(251, 113, 133, .16);
+  --warn-bg: rgba(255, 210, 63, .15);
+  --info-bg: rgba(139, 107, 255, .16);
+  --g8: #5ef2a7;
+  --g9: #4dc9ff;
+  --g10: #b57bff;
+  --g11: #ff6fb1;
+  --radius: 1.4rem;
+  --radius-sm: .9rem;
+  --shadow: 0 1.2rem 3rem rgba(0, 0, 0, .35);
+  --glow: 0 0 2.2rem rgba(46, 242, 194, .25);
+  --glass-blur: blur(16px);
+  --tube-glass: rgba(170, 190, 255, .12);
+  --tube-line: #8fa0d8;
+  --mesh:
+    radial-gradient(60rem 38rem at 8% -12%, rgba(139, 107, 255, .38), transparent 62%),
+    radial-gradient(52rem 38rem at 100% -4%, rgba(46, 242, 194, .22), transparent 58%),
+    radial-gradient(44rem 30rem at 55% 125%, rgba(255, 77, 157, .24), transparent 62%);
+  --hdr: 4.2rem;
+}
+
+:root[data-theme="light"] {
+  --bg: #f3f1ff;
+  --bg2: #e9e6ff;
+  --surface: rgba(255, 255, 255, .72);
+  --surface-solid: #ffffff;
+  --surface2: rgba(110, 90, 255, .09);
+  --text: #17133a;
+  --muted: #5d5a8a;
+  --line: rgba(60, 50, 140, .16);
+  --brand: #0fcfa5;
+  --brand-ink: #03251d;
+  --brand2: #6a4cff;
+  --pink: #f0307f;
+  --yellow: #f5b800;
+  --good: #0f9f6e;
+  --good-bg: rgba(15, 159, 110, .13);
+  --bad: #e11d48;
+  --bad-bg: rgba(225, 29, 72, .1);
+  --warn-bg: rgba(245, 184, 0, .17);
+  --info-bg: rgba(106, 76, 255, .1);
+  --shadow: 0 1rem 2.4rem rgba(60, 50, 140, .16);
+  --glow: 0 0 2rem rgba(15, 207, 165, .22);
+  --tube-glass: rgba(80, 100, 190, .1);
+  --tube-line: #6a78b8;
+  --mesh:
+    radial-gradient(60rem 38rem at 8% -12%, rgba(139, 107, 255, .3), transparent 62%),
+    radial-gradient(52rem 38rem at 100% -4%, rgba(46, 242, 194, .26), transparent 58%),
+    radial-gradient(44rem 30rem at 55% 125%, rgba(255, 77, 157, .18), transparent 62%);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* масштаб интерфейса зависит от устройства (см. js/theme.js): компьютер — обычный, доска — крупный, телефон — 16px */
+html { font-size: clamp(15px, calc(9px + .5vw), 19px); -webkit-text-size-adjust: 100%; }
+html[data-device="board"] { font-size: clamp(18px, calc(7px + .8vw), 30px); }
+html[data-device="phone"] { font-size: 16px; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); line-height: 1.45;
+  font-family: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, Roboto, Arial, sans-serif;
+  background: var(--mesh), var(--bg); background-attachment: fixed;
+  display: flex; flex-direction: column;
+}
+h1, h2, h3 { margin: 0 0 .4em; line-height: 1.12; letter-spacing: -.025em; font-weight: 800; }
+h1 { font-size: clamp(2rem, 4.4vw, 3.6rem); }
+h2 { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 .7em; }
+a { color: var(--brand); }
+button, input, select { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+sub, sup { line-height: 0; font-size: .72em; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.grad-text { background: linear-gradient(95deg, var(--brand), var(--brand2) 55%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:focus-visible { outline: .18rem solid var(--brand); outline-offset: .12rem; }
+
+/* ----- каркас «приложения»: страница помещается в экран ----- */
+body.app { height: 100vh; height: 100dvh; overflow: hidden; }
+.app-main { flex: 1; min-height: 0; padding: 0 .9rem .9rem; display: flex; flex-direction: column; gap: .8rem; }
+.container { width: 100%; max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
+@media (max-width: 900px) {
+  body.app { height: auto; overflow: auto; }
+  .app-main { min-height: 0; }
+}
+
+/* ----- шапка ----- */
+.site-header { position: sticky; top: 0; z-index: 50; padding: .7rem .9rem; }
+.site-header .bar {
+  display: flex; align-items: center; gap: .8rem; padding: .45rem .6rem .45rem .9rem; border-radius: 1.6rem;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.brand { display: flex; align-items: center; gap: .55rem; text-decoration: none; color: var(--text); font-weight: 900; font-size: 1.35rem; letter-spacing: -.03em; }
+.brand svg { width: 2.2rem; height: 2.2rem; overflow: visible; }
+/* вода в колбе логотипа движется */
+.brand .w1 { animation: logoWave 2.2s linear infinite; }
+.brand .w2 { animation: logoWave 3.4s linear infinite reverse; }
+.brand .slosh { transform-origin: 20px 31px; animation: logoSlosh 3.2s ease-in-out infinite; }
+.brand .lb { opacity: 0; animation: logoBub 2.8s ease-in infinite; }
+.brand .lb:nth-of-type(2) { animation-delay: .9s; }
+.brand .lb:nth-of-type(3) { animation-delay: 1.8s; }
+@keyframes logoWave { to { transform: translateX(-20px); } }
+@keyframes logoSlosh { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+@keyframes logoBub { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .95; } 100% { transform: translateY(-9px); opacity: 0; } }
+.brand b { background: linear-gradient(95deg, var(--brand), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nav { display: flex; gap: .3rem; margin-left: .6rem; }
+.nav a {
+  text-decoration: none; color: var(--muted); font-weight: 700; padding: .55rem 1.05rem; border-radius: 999px; min-height: 2.75rem; display: inline-flex; align-items: center;
+  transition: background .15s, color .15s;
+}
+.nav a:hover { color: var(--text); background: var(--surface2); }
+.nav a[aria-current="page"] { color: var(--brand-ink); background: linear-gradient(95deg, var(--brand), #7af7dc); box-shadow: var(--glow); }
+.tools { margin-left: auto; display: flex; align-items: center; gap: .6rem; }
+.grade-switch { display: flex; gap: .25rem; padding: .22rem; border-radius: 999px; background: var(--surface2); }
+.grade-switch button {
+  border: 0; background: transparent; min-width: 2.7rem; min-height: 2.5rem; padding: 0 .7rem; border-radius: 999px; cursor: pointer;
+  font-weight: 900; color: var(--muted); transition: background .15s, color .15s, transform .12s;
+}
+.grade-switch button:active { transform: scale(.93); }
+.grade-switch button[aria-pressed="true"] { color: #10122b; background: var(--c, var(--brand)); box-shadow: 0 0 1.2rem color-mix(in srgb, var(--c, var(--brand)) 55%, transparent); }
+.grade-switch button[data-g="8"] { --c: var(--g8); } .grade-switch button[data-g="9"] { --c: var(--g9); }
+.grade-switch button[data-g="10"] { --c: var(--g10); } .grade-switch button[data-g="11"] { --c: var(--g11); }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--surface2); color: var(--text); cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--brand); }
+.icon-btn svg { width: 1.3rem; height: 1.3rem; }
+.icon-btn[aria-pressed="true"] { color: var(--brand-ink); background: linear-gradient(95deg, var(--brand), #7af7dc); border-color: transparent; box-shadow: var(--glow); }
+@media (max-width: 980px) {
+  .site-header .bar { flex-wrap: wrap; border-radius: 1.4rem; }
+  .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; }
+  .nav a { white-space: nowrap; }
+}
+/* телефон: компактная шапка; кнопки доски и полного экрана не нужны */
+html[data-device="phone"] .site-header { padding: .5rem .6rem; }
+html[data-device="phone"] .site-header .bar { padding: .4rem .5rem .4rem .7rem; gap: .5rem; }
+html[data-device="phone"] .brand { font-size: 1.2rem; }
+html[data-device="phone"] .brand svg { width: 1.9rem; height: 1.9rem; }
+html[data-device="phone"] .tools { gap: .4rem; }
+html[data-device="phone"] #btn-board, html[data-device="phone"] #btn-full { display: none; }
+html[data-device="phone"] .grade-switch button { min-width: 2.3rem; padding: 0 .5rem; }
+html[data-device="phone"] .nav a { padding: .5rem .85rem; min-height: 2.6rem; }
+html[data-device="phone"] .app-main { padding: 0 .6rem .8rem; }
+
+/* ----- кнопки, карточки ----- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; padding: .6rem 1.3rem; border-radius: 999px;
+  border: 0; cursor: pointer; font-weight: 800; text-decoration: none; color: var(--brand-ink);
+  background: linear-gradient(95deg, var(--brand), #7af7dc); box-shadow: var(--glow); transition: transform .12s, filter .15s;
+}
+.btn:hover { filter: brightness(1.07); }
+.btn:active { transform: scale(.95); }
+.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.btn.ghost { color: var(--text); background: var(--surface2); border: 1px solid var(--line); box-shadow: none; }
+.btn.ghost:hover { border-color: var(--brand); }
+.btn.hot { color: #2b0a1a; background: linear-gradient(95deg, #ffb43f, var(--pink)); box-shadow: 0 0 1.6rem rgba(255, 77, 157, .35); }
+.btn.sm { min-height: 2.5rem; padding: .4rem 1rem; font-size: .92rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--shadow);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.6rem; padding: .35rem 1rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface2); font-weight: 700; font-size: .95rem; color: var(--text); white-space: nowrap;
+  transition: transform .12s, background .15s, border-color .15s;
+}
+.chip:hover { border-color: var(--brand); }
+.chip:active { transform: scale(.95); }
+.chip[aria-pressed="true"] { color: var(--brand-ink); background: linear-gradient(95deg, var(--brand), #7af7dc); border-color: transparent; box-shadow: var(--glow); }
+.chip .g { opacity: .65; font-size: .75rem; font-weight: 800; }
+.badge { display: inline-block; font-size: .72rem; font-weight: 900; padding: .15rem .6rem; border-radius: 999px; background: var(--surface2); color: var(--muted); letter-spacing: .02em; }
+.badge.g8 { background: color-mix(in srgb, var(--g8) 22%, transparent); color: var(--g8); }
+.badge.g9 { background: color-mix(in srgb, var(--g9) 22%, transparent); color: var(--g9); }
+.badge.g10 { background: color-mix(in srgb, var(--g10) 22%, transparent); color: var(--g10); }
+.badge.g11 { background: color-mix(in srgb, var(--g11) 22%, transparent); color: var(--g11); }
+.seg { display: inline-flex; gap: .2rem; padding: .22rem; border-radius: 999px; background: var(--surface2); }
+.seg button { border: 0; background: transparent; padding: .4rem 1rem; min-height: 2.4rem; border-radius: 999px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { color: var(--brand-ink); background: linear-gradient(95deg, var(--brand), #7af7dc); }
+.seg button:disabled { opacity: .35; cursor: not-allowed; }
+.check { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; cursor: pointer; min-height: 2.6rem; }
+.check input { width: 1.3rem; height: 1.3rem; accent-color: var(--brand); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 20px); opacity: 0; padding: .7rem 1.2rem; border-radius: 999px;
+  background: var(--text); color: var(--bg); font-weight: 700; box-shadow: var(--shadow); transition: .25s; z-index: 100; pointer-events: none; max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ----- уравнения ----- */
+.eq { font-size: 1.3em; font-weight: 700; line-height: 1.9; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .1em; }
+.eq .coef { color: var(--brand); margin-right: .1em; font-weight: 900; }
+.eq .plus { margin: 0 .25em; color: var(--muted); }
+.eq .arrow { display: inline-flex; flex-direction: column; align-items: center; margin: 0 .5em; line-height: 1; color: var(--muted); }
+.eq .arrow i { font-size: .55em; font-style: normal; font-weight: 700; margin-bottom: -.1em; }
+.eq .arrow b { font-size: 1.2em; font-weight: 400; }
+
+/* ----- кнопки управления 3D ----- */
+.v-ctrl { position: absolute; left: 50%; bottom: .9rem; transform: translateX(-50%); display: flex; gap: .5rem; padding: .4rem; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line); box-shadow: var(--shadow); opacity: .96; }
+.v-ctrl button { min-width: 3.1rem; height: 3.1rem; padding: 0 .9rem; border-radius: 999px; border: 0; background: var(--surface2); color: var(--text); font-weight: 900; font-size: 1.15rem; cursor: pointer; }
+.v-ctrl { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 1.4rem); }
+.v-ctrl .sep { width: 1px; background: var(--line); margin: .3rem .1rem; }
+.v-ctrl button:disabled { opacity: .4; }
+.v-ctrl button:active { transform: scale(.92); }
+.v-ctrl button[aria-pressed="true"] { color: var(--brand-ink); background: linear-gradient(95deg, var(--brand), #7af7dc); }
+.v-hint { position: absolute; top: .8rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line); color: var(--muted); font-size: .8rem; font-weight: 700; pointer-events: none; transition: opacity 1s; white-space: nowrap; }
+.v-hint.off { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
