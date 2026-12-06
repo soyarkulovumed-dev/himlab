@@ -41,10 +41,12 @@
     Object.keys(LAB.reagents).filter(function (id) { return LAB.reagents[id].group === shelfGroup; }).forEach(function (id) {
       var R = LAB.reagents[id];
       var sw = R.kind === 'gas' ? '#d9e2f0' : R.kind === 'solid' ? R.solid.color : R.color;
-      var label = R.f ? HL.fmt(R.f) : HL.esc(R.tag || R.name);
+      /* у вещества с формулой крупно формула, мелко название; у индикаторов и других без формулы — крупно название, мелко «индикатор» */
+      var label = R.f ? HL.fmt(R.f) : HL.esc(R.name);
+      var sub = R.f ? R.name : (R.kind === 'drops' ? 'индикатор' : '');
       h += '<button type="button" class="rg' + (R.hazard ? ' haz' : '') + (id === nextId ? ' next' : '') + '" data-id="' + HL.esc(id) + '">' +
         '<i class="' + (R.kind === 'solid' ? 'sq' : '') + '" style="background:' + sw + '"></i>' +
-        '<span class="t">' + label + '<small>' + HL.esc(R.name) + '</small></span></button>';
+        '<span class="t' + (R.f ? '' : ' nm') + '">' + label + (sub ? '<small>' + HL.esc(sub) + '</small>' : '') + '</span></button>';
     });
     $('shelf').innerHTML = h + '</div>';
   }
@@ -55,7 +57,7 @@
     if (!added.length) { el.textContent = 'Пробирка пуста'; return; }
     el.innerHTML = 'В пробирке: ' + added.map(function (id) {
       var R = LAB.reagents[id];
-      return '<b>' + (R.f ? HL.fmt(R.f) : HL.esc(R.tag || R.name)) + '</b>';
+      return '<b>' + (R.f ? HL.fmt(R.f) : HL.esc(R.name)) + '</b>';
     }).join(' → ');
   }
 
@@ -289,7 +291,7 @@
     if (predict) {
       /* сначала льём, а результат покажем по кнопке */
       animatePour(R);
-      $('contents').innerHTML = 'Добавлено: <b>' + (R.f ? HL.fmt(R.f) : HL.esc(R.tag || R.name)) + '</b>';
+      $('contents').innerHTML = 'Добавлено: <b>' + (R.f ? HL.fmt(R.f) : HL.esc(R.name)) + '</b>';
       $('result').innerHTML = '<div class="predict-box"><span class="pill wait">Подумайте</span><h3>Что произойдёт?</h3>' +
         '<p>Обсудите в классе: будет ли реакция? Изменится ли цвет, выпадет ли осадок, выделится ли газ или тепло? Запишите предсказание.</p>' +
         '<button type="button" class="btn" id="btn-reveal">Показать результат</button></div>';

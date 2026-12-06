@@ -7,7 +7,7 @@
 .exp-row { display: flex; gap: .5rem; overflow-x: auto; padding: .15rem .1rem .3rem; scrollbar-width: thin; flex: 1; }
 .exp-row .chip { flex: none; }
 
-.lab-grid { flex: 1; min-height: 0; display: grid; gap: .8rem; grid-template-columns: minmax(13rem, 20%) minmax(17rem, 38%) minmax(0, 1fr); }
+.lab-grid { flex: 1; min-height: 0; display: grid; gap: .8rem; grid-template-columns: minmax(15rem, 24%) minmax(16rem, 34%) minmax(0, 1fr); }
 .lab-grid > * { min-height: 0; }
 .shelf, .right { overflow-y: auto; padding: .9rem; }
 
@@ -18,7 +18,7 @@
 .rg.next { border-color: var(--brand); animation: nextPulse 1.2s ease-in-out infinite; }
 @keyframes nextPulse { 50% { box-shadow: 0 0 1.4rem var(--brand); } }
 .rg {
-  display: flex; align-items: center; gap: .5rem; min-height: 3.2rem; padding: .3rem .7rem .3rem .6rem; border-radius: 1rem; cursor: pointer; width: 100%;
+  display: flex; align-items: center; gap: .45rem; min-height: 3.2rem; padding: .3rem .5rem; border-radius: 1rem; cursor: pointer; width: 100%;
   border: 1px solid var(--line); background: var(--surface2); font-weight: 800; text-align: left; color: var(--text);
   transition: transform .1s, border-color .15s, box-shadow .15s;
 }
@@ -26,8 +26,9 @@
 .rg:active { transform: scale(.94); box-shadow: var(--glow); }
 .rg i { width: 1rem; height: 1rem; border-radius: 50%; flex: none; border: 1px solid rgba(0, 0, 0, .3); box-shadow: inset -2px -2px 3px rgba(0, 0, 0, .25); }
 .rg i.sq { border-radius: .25rem; }
-.rg small { display: block; font-size: .68rem; color: var(--muted); font-weight: 700; line-height: 1.1; }
-.rg .t { line-height: 1.15; font-size: .95rem; }
+.rg small { display: block; font-size: .78rem; color: var(--muted); font-weight: 700; line-height: 1.1; }
+.rg .t { line-height: 1.15; font-size: .95rem; min-width: 0; }
+.rg .t.nm { font-size: .85rem; overflow-wrap: anywhere; } /* вещества без формулы (индикаторы): название крупно, но длинные слова не вылезают из плитки */
 .rg.haz::after { content: '⚠'; font-size: .8rem; color: var(--yellow); }
 
 /* пробирка */
@@ -98,8 +99,8 @@
 :root[data-theme="dark"] .pill.info { color: #b9a8ff; }
 .rtype { color: var(--muted); font-weight: 700; font-size: .92rem; margin-bottom: .7rem; }
 .blk { padding: .7rem .9rem; border-radius: 1rem; background: var(--surface2); margin-bottom: .6rem; }
-.blk h4 { margin: 0 0 .2rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
-.blk h5 { margin: .5rem 0 0; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.blk h4 { margin: 0 0 .2rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.blk h5 { margin: .5rem 0 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .blk p { margin: 0; }
 .blk.obs { background: var(--info-bg); font-size: 1.05rem; }
 .blk.safety { background: var(--warn-bg); font-size: .92rem; }
@@ -108,7 +109,7 @@
 .sugg .chip { white-space: normal; text-align: left; }
 .predict-box { text-align: center; padding: 1.6rem 1rem; }
 .predict-box h3 { margin-bottom: .3rem; }
-.rtopic { font-size: .8rem; color: var(--muted); margin-top: .3rem; }
+.rtopic { font-size: .88rem; color: var(--muted); margin-top: .3rem; }
 
 /* небольшие компьютерные окна: полка уже, колба по-прежнему крупная */
 @media (min-width: 901px) and (max-width: 1100px) { .lab-grid { grid-template-columns: minmax(12rem, 26%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, .8fr); } .right { grid-column: 1 / -1; } }

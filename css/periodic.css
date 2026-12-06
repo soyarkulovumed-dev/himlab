@@ -80,6 +80,8 @@
 .stage-tabs { position: absolute; top: 1rem; left: 1rem; display: flex; gap: .5rem; flex-wrap: wrap; }
 .stage-tabs .seg { background: var(--surface-solid); border: 1px solid var(--line); align-items: center; }
 .stage-tabs { max-width: calc(100% - 9rem); }
+/* вверху сцены три ряда кнопок (атом/кристалл, ионы, изотопы), поэтому подсказку ставим внизу, над кнопками управления */
+.stage-view .v-hint { top: auto; bottom: 5.6rem; }
 .seg-label { padding: 0 .5rem 0 .7rem; font-size: .75rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .stage-tabs .seg button sup { font-size: .65em; }
 .s-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 3.6rem; height: 3.6rem; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-solid); color: var(--text); font-size: 2rem; line-height: 1; font-weight: 700; cursor: pointer; display: grid; place-items: center; padding-bottom: .25rem; }
@@ -100,13 +102,13 @@
 .si-comp { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .8rem; }
 .si-comp div { background: var(--surface2); border-radius: 1rem; padding: .5rem .3rem; text-align: center; }
 .si-comp b { display: block; font-size: 1.6rem; line-height: 1.05; }
-.si-comp span { font-size: .72rem; color: var(--muted); font-weight: 700; }
+.si-comp span { font-size: .8rem; color: var(--muted); font-weight: 700; }
 .si-comp .p b { color: #ff6b87; } .si-comp .n b { color: #aab4dc; } .si-comp .e b { color: #4dc9ff; }
 .si-list { margin: 0 0 .8rem; display: grid; grid-template-columns: auto 1fr; gap: .4rem .9rem; font-size: .95rem; }
 .si-list dt { color: var(--muted); font-weight: 700; }
 .si-list dd { margin: 0; font-weight: 800; text-align: right; }
 .si-note { margin-top: .7rem; padding: .75rem .9rem; border-radius: 1rem; background: var(--info-bg); font-size: .92rem; }
-.si-note h4 { margin: 0 0 .15rem; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.si-note h4 { margin: 0 0 .15rem; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .si-note p { margin: 0; }
 .si-note.fact { background: var(--warn-bg); }
 .si-note.lat { background: var(--good-bg); }
@@ -129,4 +131,5 @@
   .s-nav { width: 2.8rem; height: 2.8rem; font-size: 1.6rem; }
   .v-ctrl { bottom: .5rem; gap: .3rem; padding: .3rem; }
   .v-ctrl button { min-width: 2.6rem; height: 2.6rem; padding: 0 .6rem; font-size: 1rem; }
+  .stage-view .v-hint { bottom: 4.6rem; white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 1.6rem); }
 }

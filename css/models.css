@@ -2,7 +2,9 @@
 .models { min-height: 0; }
 .m-strip { flex: none; display: flex; align-items: flex-start; gap: .9rem; padding: .55rem .8rem; }
 .m-strip .seg { flex: none; }
-.m-chips { flex: 1; display: flex; flex-wrap: wrap; gap: .4rem; max-height: 6.4rem; overflow-y: auto; padding: .1rem; }
+/* высота = ровно две строки кнопок; прокрутка «защёлкивается» на строках, поэтому ряд никогда не бывает обрезан пополам */
+.m-chips { flex: 1; display: flex; flex-wrap: wrap; gap: .4rem; max-height: 6.4rem; overflow-y: auto; padding: .1rem; scroll-snap-type: y mandatory; scroll-padding: .1rem; scrollbar-width: thin; }
+.m-chips > * { scroll-snap-align: start; }
 .m-item {
   display: inline-flex; align-items: baseline; gap: .5rem; min-height: 2.9rem; padding: .35rem 1rem; cursor: pointer; border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface2); color: var(--text); transition: transform .12s, border-color .15s;
@@ -10,7 +12,7 @@
 .m-item:hover { border-color: var(--brand); }
 .m-item:active { transform: scale(.95); }
 .m-item .f { font-size: 1.1rem; font-weight: 900; letter-spacing: -.02em; }
-.m-item .n { font-size: .8rem; color: var(--muted); font-weight: 700; }
+.m-item .n { font-size: .88rem; color: var(--muted); font-weight: 700; }
 .m-item[aria-pressed="true"] { border-color: transparent; background: linear-gradient(120deg, var(--brand), #9d85ff); box-shadow: var(--glow); color: #0a0b1c; }
 .m-item[aria-pressed="true"] .n { color: rgba(10, 11, 28, .75); }
 .m-empty { padding: .6rem .4rem; color: var(--muted); font-weight: 700; }

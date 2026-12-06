@@ -189,7 +189,7 @@ html[data-device="phone"] .app-main { padding: 0 .6rem .8rem; }
 .chip:active { transform: scale(.95); }
 .chip[aria-pressed="true"] { color: var(--brand-ink); background: linear-gradient(95deg, var(--brand), #7af7dc); border-color: transparent; box-shadow: var(--glow); }
 .chip .g { opacity: .65; font-size: .75rem; font-weight: 800; }
-.badge { display: inline-block; font-size: .72rem; font-weight: 900; padding: .15rem .6rem; border-radius: 999px; background: var(--surface2); color: var(--muted); letter-spacing: .02em; }
+.badge { display: inline-block; font-size: .8rem; font-weight: 900; padding: .15rem .6rem; border-radius: 999px; background: var(--surface2); color: var(--muted); letter-spacing: .02em; }
 .badge.g8 { background: color-mix(in srgb, var(--g8) 22%, transparent); color: var(--g8); }
 .badge.g9 { background: color-mix(in srgb, var(--g9) 22%, transparent); color: var(--g9); }
 .badge.g10 { background: color-mix(in srgb, var(--g10) 22%, transparent); color: var(--g10); }
@@ -223,7 +223,7 @@ html[data-device="phone"] .app-main { padding: 0 .6rem .8rem; }
 .v-ctrl button:disabled { opacity: .4; }
 .v-ctrl button:active { transform: scale(.92); }
 .v-ctrl button[aria-pressed="true"] { color: var(--brand-ink); background: linear-gradient(95deg, var(--brand), #7af7dc); }
-.v-hint { position: absolute; top: .8rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line); color: var(--muted); font-size: .8rem; font-weight: 700; pointer-events: none; transition: opacity 1s; white-space: nowrap; }
+.v-hint { position: absolute; top: .8rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--line); color: var(--muted); font-size: .9rem; font-weight: 700; pointer-events: none; transition: opacity 1s; white-space: nowrap; }
 .v-hint.off { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }

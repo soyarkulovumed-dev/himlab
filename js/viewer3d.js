@@ -239,14 +239,6 @@
         var p = q[pr.i], r = a.r * p.S * p.f;
         if (r < 0.6) continue;
         ctx.drawImage(sprite(a.color), p.x - r, p.y - r, r * 2, r * 2);
-        if (this.labels && a.label && r > 9 * dpr) {
-          ctx.globalAlpha = 1;
-          if (a._lum === undefined) { var rgb = hexToRgb(a.color); a._lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]; }
-          ctx.fillStyle = a._lum < 135 ? 'rgba(255,255,255,.96)' : 'rgba(10,12,35,.88)';
-          ctx.font = '800 ' + Math.round(r * 0.95) + 'px "Segoe UI", sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(a.label, p.x, p.y + r * 0.04);
-        }
       } else {
         var bd = s.bonds[pr.i], pa = q[bd.a], pb = q[bd.b];
         var br = (bd.r || 0.1) * pa.S * ((pa.f + pb.f) / 2);
@@ -267,6 +259,28 @@
       }
     }
     ctx.globalAlpha = 1;
+
+    /* подписи атомов рисуем последним слоем, чтобы связь, идущая к зрителю, не закрывала букву;
+       подпись скрыта, только если центр атома закрыт другим атомом, который ближе к зрителю */
+    if (this.labels) {
+      for (i = 0; i < s.atoms.length; i++) {
+        a = s.atoms[i];
+        if (!a.label) continue;
+        var pi = q[i], ri = a.r * pi.S * pi.f;
+        if (ri <= 9 * dpr) continue;
+        var covered = false;
+        for (j = 0; j < s.atoms.length; j++) {
+          if (j === i || q[j].z <= pi.z) continue;
+          if (Math.hypot(q[j].x - pi.x, q[j].y - pi.y) < s.atoms[j].r * q[j].S * q[j].f * 0.9) { covered = true; break; }
+        }
+        if (covered) continue;
+        if (a._lum === undefined) { var rgb = hexToRgb(a.color); a._lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]; }
+        ctx.fillStyle = a._lum < 135 ? 'rgba(255,255,255,.96)' : 'rgba(10,12,35,.88)';
+        ctx.font = '800 ' + Math.round(ri * 0.95) + 'px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(a.label, pi.x, pi.y + ri * 0.04);
+      }
+    }
   };
 
   /* найти атом под точкой экрана (для нажатия на атом) */

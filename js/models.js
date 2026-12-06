@@ -42,6 +42,12 @@
     Array.prototype.forEach.call($('m-groups').children, function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-grp') === grp));
     });
+    /* выбранная модель (например, открытая ссылкой с главной) должна быть видна, а не спрятана в прокрутке */
+    var box = $('m-list'), on = box.querySelector('[aria-pressed="true"]');
+    if (on) {
+      var rb = box.getBoundingClientRect(), ro = on.getBoundingClientRect();
+      if (ro.top < rb.top || ro.bottom > rb.bottom) box.scrollTop += ro.top - rb.top;
+    }
   }
 
   function controls() {

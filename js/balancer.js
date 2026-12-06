@@ -58,8 +58,13 @@
   }
   function showHint() {
     state.eq = null;
-    $('bal-eq').innerHTML = '<div class="hint"><b>Введите уравнение реакции</b> без коэффициентов, например <span class="ex">Zn + HCl = ZnCl2 + H2</span>.<br>' +
-      'Можно записать и с коэффициентами, если хотите, чтобы класс проверил. Потом уравняйте вместе с классом кнопками + и − или нажмите «Показать ответ».</div>';
+    /* пока ничего не введено: подсказка и крупные плитки с примерами выбранного класса, чтобы начать одним касанием */
+    var tiles = examples().slice(0, 6).map(function (q, i) {
+      return '<button type="button" class="start-ex" data-start="' + i + '">' + HL.eqHTML(HL.parseEquation(q.eq)) + '</button>';
+    }).join('');
+    $('bal-eq').innerHTML = '<div class="empty"><div class="hint"><b>Введите уравнение реакции</b> без коэффициентов, например <span class="ex">Zn + HCl = ZnCl2 + H2</span>.<br>' +
+      'Можно записать и с коэффициентами, если хотите, чтобы класс проверил. Потом уравняйте вместе с классом кнопками + и − или нажмите «Показать ответ».</div>' +
+      (tiles ? '<div class="start-title">Или начните с готового примера</div><div class="start-grid">' + tiles + '</div>' : '') + '</div>';
     $('bal-msg').innerHTML = '';
     $('b-show').disabled = true; $('b-reset').disabled = true;
     sideEmpty();
@@ -165,14 +170,18 @@
   $('kbd').addEventListener('pointerdown', function (e) { e.preventDefault(); }); /* кнопки не отбирают фокус у поля */
   $('b-kb').addEventListener('click', function () { setKeypad($('kbd').hidden); });
   $('b-clear').addEventListener('click', function () { input.value = ''; markExamples(null); parseInput(); });
+  function pickExample(i) {
+    input.value = pretty(examples()[i]);
+    parseInput(); markExamples(i);
+  }
   $('pick').addEventListener('click', function (e) {
     var b = e.target.closest('[data-i]');
     if (!b) return;
-    var i = +b.getAttribute('data-i');
-    input.value = pretty(examples()[i]);
-    parseInput(); markExamples(i);
+    pickExample(+b.getAttribute('data-i'));
   });
   $('bal-eq').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-start]');
+    if (s) { pickExample(+s.getAttribute('data-start')); return; }
     var b = e.target.closest('button[data-d]');
     if (!b) return;
     var v = b.parentNode.querySelector('.v');
@@ -181,7 +190,7 @@
   });
   $('b-reset').addEventListener('click', function () { if (state.eq) { setCoefs(state.start); update(); } });
   $('b-show').addEventListener('click', function () { if (state.eq) { setCoefs(state.answer); update(); } });
-  document.addEventListener('hl:grade', function () { renderExamples(); markExamples(null); });
+  document.addEventListener('hl:grade', function () { renderExamples(); markExamples(null); if (!state.eq && !input.value.trim()) showHint(); });
 
   buildKeys();
   renderExamples();
