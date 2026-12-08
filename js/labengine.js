@@ -26,8 +26,15 @@
   function pairMatch(x, tags, id) {
     return (tags.indexOf(x.a) >= 0 && x.b === id) || (tags.indexOf(x.b) >= 0 && x.a === id);
   }
+  /* needs — вещества, без которых реакция не идёт (кроме самой пары) */
+  function needsMet(rule, tags, id) {
+    return rule.needs.every(function (n) { return n === id || tags.indexOf(n) >= 0; });
+  }
+  /* сначала ищем реакции с дополнительными условиями (они точнее), потом обычные */
   function findRule(tags, id) {
-    for (var i = 0; i < LAB.rules.length; i++) if (pairMatch(LAB.rules[i], tags, id)) return LAB.rules[i];
+    var i, r;
+    for (i = 0; i < LAB.rules.length; i++) { r = LAB.rules[i]; if (r.needs && pairMatch(r, tags, id) && needsMet(r, tags, id)) return r; }
+    for (i = 0; i < LAB.rules.length; i++) { r = LAB.rules[i]; if (!r.needs && pairMatch(r, tags, id)) return r; }
     return null;
   }
   function findNoRx(tags, id) {
@@ -76,7 +83,7 @@
     else if (v.solid === 'shrink') t.solids.forEach(function (s) { s.scale = 0.55; });
     else if (v.solid && v.solid.color) t.solids.forEach(function (s) { s.color = v.solid.color; });
     if (rule.out) t.tags = rule.out.slice();
-    t.pending = null;
+    t.pending = rule.then || null; /* then — продолжение реакции при нагревании */
   }
 
   /* Добавить вещество. Возвращает {status: 'added' | 'reaction' | 'pending' | 'noRx' | 'noData' | 'full' | 'needLiquid', rule?, info?} */

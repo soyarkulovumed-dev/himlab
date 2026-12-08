@@ -83,7 +83,7 @@
     '<path class="sp-w1" d="' + wave(10.4, 1.2, false) + '" fill="url(#sp-g)"/></g>' + bubbles + '</g></g>' +
     '<path d="' + FLASK + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
     '</svg>' +
-    '<div class="sp-title">ХимЛаб</div><div class="sp-sub">химия, которую можно потрогать</div>' +
+    '<div class="sp-title">ХимЛаб</div><div class="sp-sub">увидеть невидимое</div>' +
     '<div class="sp-bar"><i id="sp-bar"></i></div><div class="sp-pct" id="sp-pct">0%</div></div>';
   root.appendChild(el);
   root.classList.add('hl-splashing');
