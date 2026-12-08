@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06071a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f9d8f%27/%3E%3Cpath d=%27M12 6h8v2h-1v6l6 10a2 2 0 0 1-2 3H9a2 2 0 0 1-2-3l6-10V8h-1z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+  <title>Микроскоп — ХимЛаб</title>
+  <meta name="description" content="Виртуальный микроскоп: соль, снежинка, мел, молоко, крахмал, дрожжи и серебряное дерево — от обычного вида до атомов.">
+  <script src="../js/theme.js?v=202612081722"></script>
+  <script src="../js/splash.js?v=202612081722"></script>
+  <link rel="stylesheet" href="../css/style.css?v=202612081722">
+  <link rel="stylesheet" href="../css/micro.css?v=202612081722">
+</head>
+<body class="app" data-root="../" data-page="micro">
+  <header id="site-header"></header>
+
+  <main class="app-main mc">
+    <aside class="mc-slides card" id="mc-slides" aria-label="Препараты"></aside>
+
+    <section class="mc-stage" aria-label="Окуляр микроскопа">
+      <div class="mc-fit">
+        <div class="mc-eye">
+          <div class="mc-lens" id="mc-lens">
+            <canvas id="mc-canvas" role="img" aria-label="Препарат под микроскопом"></canvas>
+            <div class="mc-shade" aria-hidden="true"></div>
+          </div>
+          <div class="mc-hud" aria-live="off">
+            <b class="mc-mag" id="mc-mag">×1</b>
+            <span class="mc-tool" id="mc-tool"></span>
+            <div class="mc-ruler"><i id="mc-bar"></i><span id="mc-len"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mc-obj" id="mc-obj" role="group" aria-label="Увеличение"></div>
+      <div class="mc-zoomrow">
+        <span aria-hidden="true">−</span>
+        <input type="range" id="mc-zoom" min="0" max="300" value="0" aria-label="Приблизить">
+        <span aria-hidden="true">+</span>
+        <button type="button" class="btn sm" id="mc-tour" aria-pressed="false">▶ Погружение</button>
+      </div>
+    </section>
+
+    <aside class="mc-info card">
+      <div class="mc-head">
+        <h1 id="mc-name"></h1>
+        <div class="mc-meta" id="mc-meta"></div>
+      </div>
+      <div class="mc-level" id="mc-level" aria-live="polite">
+        <span class="mc-step" id="mc-step"></span>
+        <h2 id="mc-title"></h2>
+        <p id="mc-text"></p>
+        <div class="mc-legend" id="mc-legend"></div>
+      </div>
+      <div class="mc-actions" id="mc-actions"></div>
+      <div class="mc-result" id="mc-result" aria-live="polite" hidden></div>
+      <p class="mc-fact" id="mc-fact"></p>
+      <div class="mc-knobs">
+        <label>Резкость<input type="range" id="mc-focus" min="0" max="100" value="50"></label>
+        <label>Свет<input type="range" id="mc-light" min="20" max="100" value="70"></label>
+      </div>
+      <p class="mc-note">Это рисованные модели, а не фотографии. Атомы в световой микроскоп не видны.</p>
+    </aside>
+  </main>
+
+  <script src="../data/config.js?v=202612081722"></script>
+  <script src="../data/elements.js?v=202612081722"></script>
+  <script src="../js/chem.js?v=202612081722"></script>
+  <script src="../data/micro.js?v=202612081722"></script>
+  <script src="../js/sound.js?v=202612081722"></script>
+  <script src="../js/app.js?v=202612081722"></script>
+  <script src="../js/microscenes.js?v=202612081722"></script>
+  <script src="../js/micro.js?v=202612081722"></script>
+</body>
+</html>

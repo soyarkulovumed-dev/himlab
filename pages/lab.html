@@ -2,13 +2,14 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06071a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f9d8f%27/%3E%3Cpath d=%27M12 6h8v2h-1v6l6 10a2 2 0 0 1-2 3H9a2 2 0 0 1-2-3l6-10V8h-1z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
   <title>Виртуальная лаборатория — ХимЛаб</title>
-  <script src="../js/theme.js?v=202612081525"></script>
-  <script src="../js/splash.js?v=202612081525"></script>
-  <link rel="stylesheet" href="../css/style.css?v=202612081525">
-  <link rel="stylesheet" href="../css/lab.css?v=202612081525">
+  <script src="../js/theme.js?v=202612081722"></script>
+  <script src="../js/splash.js?v=202612081722"></script>
+  <link rel="stylesheet" href="../css/style.css?v=202612081722">
+  <link rel="stylesheet" href="../css/lab.css?v=202612081722">
 </head>
 <body class="app" data-root="../" data-page="lab">
   <header id="site-header"></header>
@@ -26,13 +27,15 @@
 
       <section class="card bench" aria-label="Пробирка">
         <div class="bench-tools">
-          <button type="button" class="btn ghost sm" id="btn-clear">↺ Очистить</button>
+          <button type="button" class="btn sm" id="btn-random">🎲 Удиви меня</button>
           <button type="button" class="btn hot sm" id="btn-heat">🔥 Нагреть</button>
+          <button type="button" class="btn ghost sm" id="btn-clear">↺ Очистить</button>
           <label class="check small"><input type="checkbox" id="predict"> Предскажи</label>
         </div>
         <div class="tube-wrap">
           <svg id="tube" viewBox="0 0 240 360" role="img" aria-label="Пробирка с реактивами">
             <defs>
+              <filter id="soft" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="9"/></filter>
               <clipPath id="inside"><path d="M40 30 H200 V230 A80 80 0 0 1 40 230 Z"/></clipPath>
               <linearGradient id="gloss" x1="0" x2="1">
                 <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/>
@@ -46,18 +49,20 @@
               </linearGradient>
             </defs>
 
+            <ellipse id="glow" cx="120" cy="322" rx="110" ry="26" fill="#2ef2c2" opacity="0" filter="url(#soft)"/>
             <g clip-path="url(#inside)">
               <rect x="40" y="30" width="160" height="290" fill="var(--tube-glass)"/>
               <g id="liquidG" class="liquid-g">
-                <rect id="mirror" x="30" y="30" width="180" height="310" fill="url(#silver)" opacity="0"/>
-                <rect id="liquid" x="30" y="30" width="180" height="310" fill="#bfdcf5" opacity=".85"/>
-                <rect id="cloud" x="30" y="30" width="180" height="310" fill="#ffffff" opacity="0"/>
-                <rect x="30" y="30" width="180" height="5" fill="#fff" opacity=".4"/>
+                <rect id="mirror" x="30" y="34" width="180" height="310" fill="url(#silver)" opacity="0"/>
+                <path id="liquid2" class="wave w2" d="M-130 30 q20 -9 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V345 H-130 Z" fill="#bfdcf5" opacity=".45"/>
+                <path id="liquid" class="wave w1" d="M-130 33 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V345 H-130 Z" fill="#bfdcf5" opacity=".85" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+                <rect id="cloud" x="30" y="36" width="180" height="310" fill="#ffffff" opacity="0"/>
               </g>
               <g id="pptG" class="ppt-g">
                 <path id="ppt" d="M40 296 Q66 262 94 270 Q120 252 146 266 Q176 256 200 296 V320 H40 Z" fill="#fff"/>
                 <circle cx="80" cy="292" r="4" fill="#000" opacity=".08"/><circle cx="122" cy="282" r="5" fill="#000" opacity=".08"/><circle cx="160" cy="290" r="4" fill="#000" opacity=".08"/>
               </g>
+              <g class="idle" fill="none" stroke="var(--tube-line)" stroke-width="1.5"><circle cx="72" cy="300" r="3" style="animation-delay:0s;animation-duration:6s"/><circle cx="98" cy="300" r="5" style="animation-delay:2.2s;animation-duration:7.5s"/><circle cx="121" cy="300" r="2.5" style="animation-delay:4.1s;animation-duration:5.5s"/><circle cx="146" cy="300" r="4" style="animation-delay:1.1s;animation-duration:6.8s"/><circle cx="170" cy="300" r="3" style="animation-delay:3.3s;animation-duration:7s"/></g>
               <g id="solids"></g>
               <g id="falling"></g>
               <g id="bubbles"></g>
@@ -80,6 +85,7 @@
           </svg>
         </div>
         <div class="contents" id="contents" aria-live="polite">Пробирка пуста</div>
+        <button type="button" class="banner" id="banner" hidden></button>
       </section>
 
       <section class="card right" aria-label="Ход и результат опыта">
@@ -89,12 +95,13 @@
     </div>
   </main>
 
-  <script src="../data/config.js?v=202612081525"></script>
-  <script src="../data/elements.js?v=202612081525"></script>
-  <script src="../js/chem.js?v=202612081525"></script>
-  <script src="../data/lab.js?v=202612081525"></script>
-  <script src="../js/labengine.js?v=202612081525"></script>
-  <script src="../js/app.js?v=202612081525"></script>
-  <script src="../js/lab.js?v=202612081525"></script>
+  <script src="../data/config.js?v=202612081722"></script>
+  <script src="../data/elements.js?v=202612081722"></script>
+  <script src="../js/chem.js?v=202612081722"></script>
+  <script src="../data/lab.js?v=202612081722"></script>
+  <script src="../js/labengine.js?v=202612081722"></script>
+  <script src="../js/sound.js?v=202612081722"></script>
+  <script src="../js/app.js?v=202612081722"></script>
+  <script src="../js/lab.js?v=202612081722"></script>
 </body>
 </html>

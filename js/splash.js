@@ -13,7 +13,7 @@
 
   var doc = document, root = doc.documentElement;
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DUR = calm ? 450 : 2100;          /* сколько наполняется колба, мс */
+  var DUR = calm ? 350 : 1100;          /* сколько наполняется колба, мс */
   var MAXWAIT = 4500;                    /* дольше этого заставку не держим, даже если страница ещё грузится */
 
   var FLASK = 'M15 4h10v3h-1.6v9.2l9.4 15.6A3.4 3.4 0 0 1 29.9 36H10.1a3.4 3.4 0 0 1-2.9-5.2l9.4-15.6V7H15z';
@@ -23,7 +23,7 @@
     '#hl-splash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;' +
     'background:radial-gradient(ellipse at 50% 38%,#1b1e52 0%,#101230 45%,#090a1c 100%);color:#f5f6ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;' +
     'transition:opacity .6s ease,transform .6s cubic-bezier(.5,0,.2,1),visibility 0s .6s}' +
-    'html[data-theme="light"] #hl-splash{background:radial-gradient(ellipse at 50% 38%,#ffffff 0%,#ece9ff 50%,#ddd8ff 100%);color:#17133a}' +
+    'html[data-theme="light"] #hl-splash{background:radial-gradient(ellipse at 50% 38%,#f5efe0 0%,#e6dcc8 55%,#d6c8a8 100%);color:#2b2531}' +
     '#hl-splash.out{opacity:0;transform:scale(1.12);visibility:hidden;pointer-events:none}' +
     '#hl-splash .sp-glow{position:absolute;left:50%;top:44%;width:80vmin;height:80vmin;margin:-40vmin 0 0 -40vmin;border-radius:50%;' +
     'background:radial-gradient(circle,rgba(46,242,194,.28),rgba(139,107,255,.18) 45%,transparent 70%);animation:spGlow 2.6s ease-in-out infinite}' +

@@ -331,7 +331,7 @@
     var scale = 3.2 / rs[Math.floor(rs.length * 0.92)];
     var AXC = ['#ff6b9d', '#7dffb0', '#4dc9ff'];
     var atoms = pts.map(function (p) {
-      return { x: p.d[0] * p.r * scale, y: p.d[1] * p.r * scale, z: p.d[2] * p.r * scale, r: 0.075, color: kind === 'p3' ? AXC[p.axis] : (p.sign >= 0 ? '#4dc9ff' : '#ff6b9d'), label: '' };
+      return { x: p.d[0] * p.r * scale, y: p.d[1] * p.r * scale, z: p.d[2] * p.r * scale, r: 0.075, color: kind === 'p3' ? AXC[p.axis] : (p.sign >= 0 ? '#4dc9ff' : '#ff6b9d'), label: '', glow: true };
     });
     atoms.push({ x: 0, y: 0, z: 0, r: 0.14, color: '#ffd23f', label: '' });
     var L = 4, lines = [[[-L, 0, 0], [L, 0, 0]], [[0, -L, 0], [0, L, 0]], [[0, 0, -L], [0, 0, L]]].map(function (pp) { return { pts: pp, color: 'rgba(200,205,240,.35)', width: 1 }; });

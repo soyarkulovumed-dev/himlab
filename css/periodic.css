@@ -11,10 +11,25 @@
   --c-lanthanide: #e0a366;
   --c-actinide: #d77a95;
 }
+:root[data-theme="light"] {
+  --c-alkali: #c9503f;
+  --c-alkaline: #c47a1c;
+  --c-transition: #4673a8;
+  --c-post: #23876a;
+  --c-metalloid: #6d8a26;
+  --c-nonmetal: #7657ac;
+  --c-halogen: #b34578;
+  --c-noble: #1f8199;
+  --c-lanthanide: #a06f3c;
+  --c-actinide: #a8536c;
+}
 
 .pt { min-height: 0; }
-.pt-bar { display: none; flex-direction: column; gap: .6rem; align-items: center; } /* только для телефона */
-.pt-tip { font-weight: 600; font-size: .85rem; }
+.pt-bar { display: none; flex-direction: column; gap: .5rem; } /* только для телефона */
+.pt-list { display: none; }
+.pt-search { min-height: 2.4rem; min-width: 0; padding: .3rem .9rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); font-weight: 700; color: var(--text); }
+.pt-search:focus { outline: none; border-color: var(--sec); box-shadow: 0 0 1.2rem color-mix(in srgb, var(--sec) 45%, transparent); }
+.pt-search::placeholder { color: var(--muted); }
 .pt-board { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 
 /* панель управления занимает пустое место таблицы: периоды 1–3, столбцы IIIБ–IIБ */
@@ -32,8 +47,7 @@
 .pt-ctl .pt-legend { gap: .25em; }
 .pt-ctl .lg { min-height: 2.15em; padding: .1em .7em; font-size: 1em; gap: .35em; }
 .pt-ctl .lg i { width: .8em; height: .8em; }
-.pt-ctl .pt-tip { display: none; } /* подсказка «нажмите на элемент» нужна только на телефоне (в панели над таблицей) */
-.pt-bar .check { min-height: 2.3rem; font-size: .9rem; }
+.pt-ctl .pt-search { font-size: 1em; min-height: 2.2em; width: 14em; padding: .2em .9em; }
 
 .pt-grid {
   --cell: min(calc((100vw - 8rem) / 18), calc((100vh - 10rem) / 9.2));
@@ -62,6 +76,9 @@
 .cell .s { font-size: 1.12em; font-weight: 900; letter-spacing: -.03em; margin-top: .22em; }
 .cell .nm { display: none; } /* названия слишком мелкие для доски: имя элемента показывается при нажатии */
 .cell.dim { opacity: .16; filter: grayscale(.7); }
+.cell.hit { box-shadow: 0 0 1.2rem var(--c); border-color: var(--text); }
+.pt-grid .cell { animation: cellIn .5s cubic-bezier(.2, .9, .3, 1.4) backwards; animation-delay: var(--d, 0ms); }
+@keyframes cellIn { from { opacity: 0; scale: .3; } }
 
 .pt-legend { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; align-items: center; }
 .lg { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: .15rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface2); font-weight: 700; font-size: .78rem; cursor: pointer; color: var(--text); }
@@ -75,7 +92,7 @@
 .stage-wrap[hidden] { display: none; }
 .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 23rem); gap: 0; padding: 0; overflow: hidden; background: var(--surface-solid); min-height: 0; animation: pop .25s ease; }
 @keyframes pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
-.stage-view { position: relative; min-height: 0; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--brand2) 24%, var(--surface-solid)), var(--surface-solid) 72%); }
+.stage-view { position: relative; min-height: 0; background: var(--view-bg); }
 .stage-view canvas { width: 100%; height: 100%; display: block; cursor: grab; }
 .stage-tabs { position: absolute; top: 1rem; left: 1rem; display: flex; gap: .5rem; flex-wrap: wrap; }
 .stage-tabs .seg { background: var(--surface-solid); border: 1px solid var(--line); align-items: center; }
@@ -117,12 +134,29 @@
 
 /* телефон и узкие экраны: панель управления над таблицей, таблица листается пальцем, сцена — во весь экран */
 @media (max-width: 900px) {
+  .pt { gap: .6rem; }
   .pt-bar { display: flex; }
   .pt-ctl { display: none; }
-  .pt-board { flex: none; display: block; overflow: auto; container-type: normal; padding-bottom: .4rem; -webkit-overflow-scrolling: touch; }
-  .pt-grid { --cell: 2.9rem !important; margin: 0; }
-  .pt-bar .seg { flex-wrap: wrap; justify-content: center; }
-  .pt-bar .pt-tip { display: block; }
+  .pt-top { display: flex; gap: .4rem; }
+  .pt-top .pt-search { flex: 1; font-size: 1rem; }
+  .pt-top .chip { min-height: 2.4rem; font-size: .88rem; padding: .25rem .8rem; }
+  .pt-line { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: .35rem; align-items: center; justify-content: flex-start; flex: none; }
+  .pt-line > * { flex: none; }
+  .pt-line .seg button { min-height: 2.1rem; padding: .2rem .8rem; font-size: .85rem; }
+  .pt-line .check { font-size: .82rem; min-height: 2rem; padding: 0 .6rem; white-space: nowrap; }
+  .pt-board { flex: none; display: block; justify-items: start; overflow-x: auto; overflow-y: hidden; container-type: normal; padding: .2rem 0 .6rem; -webkit-overflow-scrolling: touch; }
+  .pt-board[hidden] { display: none; }
+  .pt-grid { --cell: 3.15rem !important; margin: 0; }
+  .pt-grid .cell .s { font-size: 1rem; margin-top: .45rem; }
+  .pt-grid .cell .n { font-size: .55rem; }
+  .pt-grid .cell .nm { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .46rem; font-weight: 700; opacity: .8; margin-top: .15rem; padding: 0 1px; }
+  .pt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: .45rem; }
+  .pt-list[hidden], .pt-list .cell[hidden] { display: none; }
+  .pt-list .cell { height: 6rem; border-radius: .9rem; }
+  .pt-list .cell .n { font-size: .75rem; top: .35rem; left: .45rem; }
+  .pt-list .cell .s { font-size: 1.9rem; margin-top: .5rem; }
+  .pt-list .cell .nm { display: block; font-size: .68rem; font-weight: 800; margin-top: .25rem; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pt-list .cell .am { font-size: .62rem; opacity: .7; margin-top: .15rem; }
   .stage-wrap { padding: 0; }
   .stage { border-radius: 0; grid-template-columns: 1fr; grid-template-rows: 56vh minmax(0, 1fr); height: 100%; border: 0; }
   .stage-info { border-left: 0; border-top: 1px solid var(--line); padding-top: 1rem; }

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06071a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f9d8f%27/%3E%3Cpath d=%27M12 6h8v2h-1v6l6 10a2 2 0 0 1-2 3H9a2 2 0 0 1-2-3l6-10V8h-1z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+  <title>Шоу опытов — ХимЛаб</title>
+  <meta name="description" content="15 самых зрелищных опытов по химии: вулкан, термит, золотой дождь, гремучий газ. Анимации со звуком, уравнения и объяснения.">
+  <script src="../js/theme.js?v=202612081722"></script>
+  <script src="../js/splash.js?v=202612081722"></script>
+  <link rel="stylesheet" href="../css/style.css?v=202612081722">
+  <link rel="stylesheet" href="../css/show.css?v=202612081722">
+</head>
+<body class="app" data-root="../" data-page="show">
+  <header id="site-header"></header>
+
+  <main class="app-main x-main">
+    <div class="x-head">
+      <h1>Шоу <span class="grad-text">опытов</span></h1>
+      <p>Нажмите на опыт и включите звук погромче</p>
+      <button type="button" class="btn hot" id="x-all">▶ Все подряд</button>
+    </div>
+    <div class="x-grid" id="x-grid"></div>
+  </main>
+
+  <div class="x-stage" id="x-stage" role="dialog" aria-modal="true" aria-label="Опыт" hidden>
+    <div class="x-view">
+      <canvas id="x-canvas" role="img" aria-label="Анимация опыта"></canvas>
+      <i class="x-bar" id="x-bar" aria-hidden="true"></i>
+      <button type="button" class="x-start" id="x-start" hidden><span></span>Запустить опыт</button>
+      <div class="x-top">
+        <button type="button" class="x-btn" id="x-full" aria-label="На весь экран">⛶</button>
+        <button type="button" class="x-btn" id="x-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="x-chips" id="x-chips" role="group" aria-label="Соли металлов" hidden></div>
+      <div class="x-ctrl">
+        <button type="button" class="x-btn" id="x-prev" aria-label="Предыдущий опыт">‹</button>
+        <button type="button" class="x-btn" id="x-pause" aria-label="Пауза">❚❚</button>
+        <button type="button" class="x-btn wide" id="x-replay">↻ Ещё раз</button>
+        <button type="button" class="x-btn next" id="x-next" aria-label="Следующий опыт">›</button>
+      </div>
+    </div>
+    <aside class="x-info" id="x-info" aria-live="polite"></aside>
+  </div>
+
+  <script src="../data/config.js?v=202612081722"></script>
+  <script src="../data/elements.js?v=202612081722"></script>
+  <script src="../js/chem.js?v=202612081722"></script>
+  <script src="../data/show.js?v=202612081722"></script>
+  <script src="../js/sound.js?v=202612081722"></script>
+  <script src="../js/app.js?v=202612081722"></script>
+  <script src="../js/showscenes.js?v=202612081722"></script>
+  <script src="../js/show.js?v=202612081722"></script>
+</body>
+</html>

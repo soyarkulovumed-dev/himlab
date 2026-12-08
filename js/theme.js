@@ -11,6 +11,12 @@
   var m = /[?&]device=(board|desktop|phone)/.exec(location.search);
   if (m) forced = m[1];
   d.dataset.theme = theme;
+  function barColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', d.dataset.theme === 'light' ? '#e6dcc8' : '#06071a');
+  }
+  barColor();
+  document.addEventListener('hl:theme', barColor);
 
   function calc() {
     var w = window.innerWidth;

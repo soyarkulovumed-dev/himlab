@@ -2,45 +2,64 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06071a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f9d8f%27/%3E%3Cpath d=%27M12 6h8v2h-1v6l6 10a2 2 0 0 1-2 3H9a2 2 0 0 1-2-3l6-10V8h-1z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
   <title>ХимЛаб — увидеть невидимое</title>
-  <meta name="description" content="Интерактивный помощник учителя химии для доски: 3D-атомы и решётки, виртуальные опыты, таблица Менделеева. 8–11 классы.">
-  <script src="js/theme.js?v=202612081525"></script>
-  <script src="js/splash.js?v=202612081525"></script>
-  <link rel="stylesheet" href="css/style.css?v=202612081525">
-  <link rel="stylesheet" href="css/home.css?v=202612081525">
+  <meta name="description" content="Химия 8–11 классов: 3D-молекулы и атомы, шоу опытов со звуком, микроскоп, виртуальная лаборатория, таблица Менделеева.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ХимЛаб — увидеть невидимое">
+  <meta property="og:description" content="3D-молекулы, шоу опытов со звуком, микроскоп, виртуальная лаборатория и таблица Менделеева. Химия 8–11 классов.">
+  <meta property="og:image" content="https://soyarkulovumed-dev.github.io/himlab/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="js/theme.js?v=202612081722"></script>
+  <script src="js/splash.js?v=202612081722"></script>
+  <link rel="stylesheet" href="css/style.css?v=202612081722">
+  <link rel="stylesheet" href="css/home.css?v=202612081722">
 </head>
 <body class="app" data-root="./" data-page="home">
+  <canvas id="sky" aria-hidden="true"></canvas>
   <header id="site-header"></header>
 
-  <main class="app-main home">
+  <main class="app-main home" id="home">
     <section class="hero">
-      <div class="hero-text">
-        <div class="eyebrow">Химия 8–11 класс · для интерактивной доски</div>
-        <h1>Хим<span class="grad-text">Лаб</span></h1>
-        <p>Крутите атомы в 3D, смешивайте вещества без реактивов и смотрите, как всё устроено на самом деле.</p>
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i>Химия 8–11 · 3D · микроскоп · опыты со звуком</div>
+        <h1>Увидеть <span class="grad-text">невидимое</span></h1>
+        <p class="lead">Крутите молекулы руками, поджигайте пламя всех цветов и смешивайте вещества — без реактивов и без риска.</p>
+        <div class="hero-cta">
+          <a class="btn hot xl" href="pages/show.html">🔥 Смотреть шоу опытов</a>
+          <a class="btn ghost xl" href="pages/lab.html">🧪 В лабораторию</a>
+        </div>
         <div class="hero-grades" id="hero-grades" role="group" aria-label="Выберите класс">
-          <button type="button" data-g="8" style="--c:var(--g8)"><b>8</b><span>класс</span></button>
-          <button type="button" data-g="9" style="--c:var(--g9)"><b>9</b><span>класс</span></button>
-          <button type="button" data-g="10" style="--c:var(--g10)"><b>10</b><span>класс</span></button>
-          <button type="button" data-g="11" style="--c:var(--g11)"><b>11</b><span>класс</span></button>
+          <span>Мой класс</span>
+          <button type="button" data-g="8" style="--c:var(--g8)">8</button>
+          <button type="button" data-g="9" style="--c:var(--g9)">9</button>
+          <button type="button" data-g="10" style="--c:var(--g10)">10</button>
+          <button type="button" data-g="11" style="--c:var(--g11)">11</button>
         </div>
       </div>
-      <div class="hero-atom"><canvas id="hero-3d" aria-label="Вращающаяся 3D-модель атома углерода"></canvas></div>
+      <div class="hero-stage">
+        <div class="orbit o1" aria-hidden="true"></div><div class="orbit o2" aria-hidden="true"></div>
+        <canvas id="hero-3d" data-pan="y" data-zoom="off" aria-label="3D-модель: её можно крутить пальцем или мышью"></canvas>
+        <a class="hero-name" id="hero-name" href="pages/models.html"></a>
+        <button type="button" class="hero-next" id="hero-next" aria-label="Следующая модель">›</button>
+      </div>
     </section>
 
     <section class="topics" id="topics" aria-live="polite"></section>
     <div class="home-foot" id="home-foot"></div>
   </main>
 
-  <script src="data/config.js?v=202612081525"></script>
-  <script src="data/elements.js?v=202612081525"></script>
-  <script src="js/chem.js?v=202612081525"></script>
-  <script src="data/curriculum.js?v=202612081525"></script>
-  <script src="js/viewer3d.js?v=202612081525"></script>
-  <script src="js/builders.js?v=202612081525"></script>
-  <script src="js/app.js?v=202612081525"></script>
-  <script src="js/home.js?v=202612081525"></script>
+  <script src="data/config.js?v=202612081722"></script>
+  <script src="data/elements.js?v=202612081722"></script>
+  <script src="js/chem.js?v=202612081722"></script>
+  <script src="data/models.js?v=202612081722"></script>
+  <script src="data/curriculum.js?v=202612081722"></script>
+  <script src="js/viewer3d.js?v=202612081722"></script>
+  <script src="js/builders.js?v=202612081722"></script>
+  <script src="js/sound.js?v=202612081722"></script>
+  <script src="js/app.js?v=202612081722"></script>
+  <script src="js/home.js?v=202612081722"></script>
 </body>
 </html>

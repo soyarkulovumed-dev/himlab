@@ -5,6 +5,7 @@
 /* высота = ровно две строки кнопок; прокрутка «защёлкивается» на строках, поэтому ряд никогда не бывает обрезан пополам */
 .m-chips { flex: 1; display: flex; flex-wrap: wrap; gap: .4rem; max-height: 6.4rem; overflow-y: auto; padding: .1rem; scroll-snap-type: y mandatory; scroll-padding: .1rem; scrollbar-width: thin; }
 .m-chips > * { scroll-snap-align: start; }
+.m-item.star { order: -1; } /* фуллерен — самый эффектный, он в начале */
 .m-item {
   display: inline-flex; align-items: baseline; gap: .5rem; min-height: 2.9rem; padding: .35rem 1rem; cursor: pointer; border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface2); color: var(--text); transition: transform .12s, border-color .15s;
@@ -13,7 +14,7 @@
 .m-item:active { transform: scale(.95); }
 .m-item .f { font-size: 1.1rem; font-weight: 900; letter-spacing: -.02em; }
 .m-item .n { font-size: .88rem; color: var(--muted); font-weight: 700; }
-.m-item[aria-pressed="true"] { border-color: transparent; background: linear-gradient(120deg, var(--brand), #9d85ff); box-shadow: var(--glow); color: #0a0b1c; }
+.m-item[aria-pressed="true"] { border-color: transparent; background: linear-gradient(100deg, var(--sec), var(--sec2)); box-shadow: var(--glow); color: #0a0b1c; }
 .m-item[aria-pressed="true"] .n { color: rgba(10, 11, 28, .75); }
 .m-empty { padding: .6rem .4rem; color: var(--muted); font-weight: 700; }
 .m-note { flex: 1 0 100%; padding: .15rem .6rem; border-radius: .7rem; background: var(--warn-bg); color: var(--text); font-size: .8rem; font-weight: 700; line-height: 1.25; }
@@ -22,7 +23,7 @@
 .m-body { flex: 1; min-height: 0; display: grid; gap: .8rem; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); }
 .m-body > * { min-height: 0; }
 .m-info { overflow-y: auto; padding: 1rem; }
-.m-view { position: relative; padding: 0; overflow: hidden; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--brand2) 22%, var(--surface-solid)), var(--surface-solid) 72%); }
+.m-view { position: relative; padding: 0; overflow: hidden; background: var(--view-bg); }
 .m-view canvas { width: 100%; height: 100%; display: block; cursor: grab; }
 .m-view canvas:active { cursor: grabbing; }
 .m-title { position: absolute; top: 1rem; left: 1.2rem; pointer-events: none; }
@@ -35,22 +36,31 @@
 .m-legend i { width: 1rem; height: 1rem; border-radius: 50%; box-shadow: inset -2px -2px 3px rgba(0, 0, 0, .35); }
 
 .m-info .name { font-size: 1.5rem; font-weight: 900; line-height: 1.1; }
-.m-info .kind { margin: .4rem 0 .8rem; color: var(--brand); font-weight: 800; }
+.m-info .kind { margin: .4rem 0 .8rem; color: var(--sec); font-weight: 800; }
+.m-info > * { animation: infoIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes infoIn { from { opacity: 0; transform: translateX(1rem); } }
+:root[data-theme="light"] .m-info .kind { color: var(--brand2); }
 .m-info ul { margin: 0; padding-left: 1.2rem; }
 .m-info li { margin-bottom: .55rem; }
 .m-info .badges { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: .6rem; }
 
 @media (max-width: 900px) {
-  .m-strip { flex-direction: column; align-items: stretch; }
-  .m-strip .seg { flex-wrap: wrap; width: 100%; }
-  .m-strip .seg button { flex: 1 1 auto; padding: .4rem .7rem; }
-  .m-chips { max-height: 9rem; }
-  .m-chips.has-note { max-height: none; }
+  .models { gap: .6rem; }
+  .m-strip { flex-direction: column; align-items: stretch; gap: .45rem; padding: .45rem .5rem; }
+  .m-strip .seg { width: 100%; }
+  .m-strip .seg button { flex: 1 1 auto; padding: .3rem .5rem; min-height: 2.2rem; font-size: .88rem; }
+  .m-strip .long { display: none; }
+  .m-strip .seg button[data-grp="lat"] { text-transform: capitalize; }
+  .m-chips, .m-chips.has-note { flex: none; flex-wrap: nowrap; max-height: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: none; scrollbar-width: none; }
+  .m-item { flex: none; min-height: 2.5rem; padding: .25rem .85rem; }
+  .m-note { flex: none; white-space: nowrap; align-self: center; }
   .v-ctrl { bottom: .5rem; gap: .3rem; padding: .3rem; }
   .v-ctrl button { min-width: 2.6rem; height: 2.6rem; padding: 0 .6rem; font-size: 1rem; }
+  .m-title { top: .7rem; left: .8rem; }
   .m-title .f { font-size: 1.6rem; }
-  .m-legend { top: auto; bottom: 4.6rem; right: .5rem; }
-  .m-legend span { font-size: .78rem; padding: .15rem .6rem; }
+  .m-view .v-hint { top: auto; bottom: 7.2rem; font-size: .74rem; }
+  .m-legend { top: .7rem; right: .6rem; }
+  .m-legend span { font-size: .74rem; padding: .12rem .55rem; }
   .m-body { display: flex; flex-direction: column; }
-  .m-view { height: 68vh; flex: none; }
+  .m-view { height: calc(100svh - 18.5rem); min-height: 22rem; flex: none; }
 }

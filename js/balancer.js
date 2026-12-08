@@ -79,6 +79,27 @@
   function sideEmpty() {
     $('m-left').textContent = '—'; $('m-right').textContent = '—'; $('t-l').textContent = ''; $('t-r').textContent = '';
     $('beam').style.setProperty('--a', '0deg'); $('atoms').innerHTML = '';
+    pile('a-l', []); pile('a-r', []);
+    solved = false;
+  }
+
+  /* атомы горкой на чаше весов: по одному шарику на каждый атом */
+  function pile(id, rows) {
+    var host = $(id), had = host.childNodes.length / 2, list = [], k = 0, more = true;
+    while (more && list.length < 40) { /* элементы по очереди, чтобы горка получалась разноцветной */
+      more = false;
+      for (var i = 0; i < rows.length && list.length < 40; i++) if (k < rows[i].n) { list.push(rows[i].el); more = true; }
+      k++;
+    }
+    var h = '', row = 0, col = 0;
+    list.forEach(function (el, n) {
+      var width = row % 2 ? 6 : 7, x = (col - (width - 1) / 2) * 11.4, y = 56 - row * 9.8;
+      var cls = n >= had ? ' class="new" style="animation-delay:' + Math.min(0.4, (n - had) * 0.03).toFixed(2) + 's"' : '';
+      h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="6" fill="' + color(el) + '"' + cls + '><title>' + el + '</title></circle>' +
+        '<circle cx="' + (x - 1.9).toFixed(1) + '" cy="' + (y - 2).toFixed(1) + '" r="1.7" fill="#fff" opacity=".7"' + cls + '/>';
+      if (++col >= width) { col = 0; row++; }
+    });
+    host.innerHTML = h;
   }
 
   function parseInput() {
@@ -121,6 +142,13 @@
     return s || '<em>0</em>';
   }
 
+  var solved = false;
+  function celebrate() {
+    var r = $('bal-eq').getBoundingClientRect();
+    HL.confetti(r.left + r.width / 2, Math.min(window.innerHeight * 0.75, r.top + r.height / 2), 60);
+    if (HL.sound) HL.sound.play('chime');
+  }
+
   function update() {
     if (!state.eq) return;
     var cs = coefs(), eq = state.eq;
@@ -137,6 +165,11 @@
     $('atoms').innerHTML = rows;
     var okAtoms = bc.rows.every(function (r) { return r.left === r.right; }) && bc.chargeLeft === bc.chargeRight;
     var minimal = cs.join() === state.answer.join();
+    pile('a-l', bc.rows.map(function (r) { return { el: r.el, n: r.left }; }));
+    pile('a-r', bc.rows.map(function (r) { return { el: r.el, n: r.right }; }));
+    /* получилось — салют и мелодия (один раз, а не на каждое нажатие) */
+    if (okAtoms && minimal) { if (!solved) { solved = true; celebrate(); } }
+    else solved = false;
     Array.prototype.forEach.call(document.querySelectorAll('#bal-eq .stepper'), function (s) { s.classList.toggle('ok', okAtoms && minimal); });
     var msg = $('bal-msg');
     if (okAtoms && minimal) msg.innerHTML = '<div class="box ok">✔ Уравнено! Атомов каждого элемента поровну, весы в равновесии: масса веществ сохраняется.</div>';
@@ -186,6 +219,8 @@
     if (!b) return;
     var v = b.parentNode.querySelector('.v');
     v.textContent = Math.max(1, Math.min(40, (parseInt(v.textContent, 10) || 1) + parseInt(b.getAttribute('data-d'), 10)));
+    v.classList.remove('bump'); void v.offsetWidth; v.classList.add('bump');
+    if (HL.sound) HL.sound.play('tap');
     update();
   });
   $('b-reset').addEventListener('click', function () { if (state.eq) { setCoefs(state.start); update(); } });
@@ -194,7 +229,8 @@
 
   buildKeys();
   renderExamples();
-  /* на доске и телефоне экранная клавиатура открыта сразу, на компьютере — по кнопке */
-  setKeypad(document.documentElement.dataset.device !== 'desktop');
+  if (document.documentElement.dataset.device === 'phone') input.placeholder = 'Ваше уравнение реакции';
+  /* на доске экранная клавиатура открыта сразу (там нет обычной), на компьютере и телефоне — по кнопке */
+  setKeypad(document.documentElement.dataset.device === 'board');
   showHint();
 })();

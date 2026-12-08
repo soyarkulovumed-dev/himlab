@@ -4,7 +4,8 @@
   var EL = window.ELEMENTS, CATN = window.ELEMENT_CATEGORIES, M = window.MODELS;
   var $ = function (id) { return document.getElementById(id); };
   var grid = $('pt-grid'), stage = $('stage');
-  var cells = {}, mode = 'cat', catFilter = null, school = false;
+  var cells = {}, tiles = {}, mode = 'cat', catFilter = null, school = false, query = '';
+  var view = HL.store.get('ptview', 'table'); /* на телефоне можно переключиться на список крупных плиток */
   var MODES = [['cat', 'Категории'], ['metal', 'Металлы'], ['state', 'Состояние'], ['en', 'Электроотрицательность']];
 
   var GROUP_LABELS = ['IА', 'IIА', 'IIIБ', 'IVБ', 'VБ', 'VIБ', 'VIIБ', 'VIIIБ', 'VIIIБ', 'VIIIБ', 'IБ', 'IIБ', 'IIIА', 'IVА', 'VА', 'VIА', 'VIIА', 'VIIIА'];
@@ -39,7 +40,7 @@
     GROUP_LABELS.forEach(function (g, i) { h += '<div class="gh" style="grid-row:1;grid-column:' + (i + 2) + '">' + g + '</div>'; });
     for (var p = 1; p <= 7; p++) h += '<div class="ph" style="grid-row:' + (p + 1) + ';grid-column:1">' + p + '</div>';
     EL.forEach(function (e) {
-      h += '<button type="button" class="cell" data-z="' + e.z + '" style="grid-row:' + (e.row + 1) + ';grid-column:' + (e.col + 1) + '" aria-label="' + e.z + ', ' + HL.esc(e.name) + ', ' + e.sym + '">' +
+      h += '<button type="button" class="cell" data-z="' + e.z + '" style="grid-row:' + (e.row + 1) + ';grid-column:' + (e.col + 1) + ';--d:' + (e.row + e.col) * 22 + 'ms" aria-label="' + e.z + ', ' + HL.esc(e.name) + ', ' + e.sym + '">' +
         '<span class="n">' + e.z + '</span><span class="s">' + e.sym + '</span><span class="nm">' + HL.esc(e.name) + '</span></button>';
     });
     h += '<div class="fl" style="grid-row:10;grid-column:2" title="Лантаноиды">58–71</div><div class="fl" style="grid-row:11;grid-column:2" title="Актиноиды">90–103</div>';
@@ -47,6 +48,11 @@
     h += '<div class="pt-ctl" id="pt-ctl"></div>';
     grid.innerHTML = h;
     Array.prototype.forEach.call(grid.querySelectorAll('.cell'), function (c) { cells[c.getAttribute('data-z')] = c; });
+    /* список крупных плиток (телефон) */
+    $('pt-list').innerHTML = EL.map(function (e) {
+      return '<button type="button" class="cell" data-z="' + e.z + '"><span class="n">' + e.z + '</span><span class="s">' + e.sym + '</span><span class="nm">' + HL.esc(e.name) + '</span><span class="am">' + (e.unstable ? '[' + Math.round(e.mass) + ']' : HL.num(e.mass, 2)) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call($('pt-list').children, function (c) { tiles[c.getAttribute('data-z')] = c; });
   }
 
   function legendHTML() {
@@ -64,28 +70,54 @@
     }
     return h;
   }
-  function ctlHTML() {
-    return '<div class="ctl-in"><div class="row"><div class="seg" role="group" aria-label="Раскраска таблицы">' + MODES.map(function (m) {
+  function segHTML() {
+    return '<div class="seg" role="group" aria-label="Раскраска таблицы">' + MODES.map(function (m) {
       return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + '</button>';
-    }).join('') + '</div>' +
-      '<label class="check"><input type="checkbox" data-school ' + (school ? 'checked' : '') + '> Основные для школы</label></div>' +
-      '<div class="pt-legend">' + legendHTML() + '</div>' +
-      '<div class="muted pt-tip">Нажмите на элемент — откроется 3D-модель</div></div>';
+    }).join('') + '</div>';
+  }
+  function searchHTML() {
+    return '<input type="search" class="pt-search" placeholder="Найти: Fe, железо, 26" aria-label="Найти элемент" autocomplete="off" spellcheck="false" value="' + HL.esc(query) + '">';
+  }
+  function schoolHTML() { return '<label class="check"><input type="checkbox" data-school ' + (school ? 'checked' : '') + '> Основные для школы</label>'; }
+  /* панель внутри таблицы (компьютер и доска) */
+  function ctlHTML() {
+    return '<div class="ctl-in"><div class="row">' + segHTML() + '</div><div class="row">' + searchHTML() + schoolHTML() + '</div>' +
+      '<div class="pt-legend">' + legendHTML() + '</div></div>';
+  }
+  /* панель над таблицей (телефон): всё в ленты, чтобы таблица была видна сразу */
+  function barHTML() {
+    return '<div class="pt-top">' + searchHTML() + '<button type="button" class="chip" data-view>' + (view === 'list' ? '▦ Таблица' : '☰ Список') + '</button></div>' +
+      '<div class="pt-line">' + segHTML() + '</div>' +
+      '<div class="pt-line pt-legend">' + legendHTML() + schoolHTML() + '</div>';
   }
 
   function paint() {
-    EL.forEach(function (e) { cells[e.z].style.setProperty('--c', colorOf(e, mode)); });
-    var h = ctlHTML();
-    $('pt-ctl').innerHTML = h;      /* в таблице — для компьютера и доски */
-    $('pt-bar').innerHTML = h;      /* над таблицей — для телефона */
+    EL.forEach(function (e) { var col = colorOf(e, mode); cells[e.z].style.setProperty('--c', col); tiles[e.z].style.setProperty('--c', col); });
+    $('pt-ctl').innerHTML = ctlHTML();
+    $('pt-bar').innerHTML = barHTML();
+    applyView();
     applyFilter();
+  }
+  function applyView() {
+    var list = view === 'list' && document.documentElement.dataset.device === 'phone';
+    $('pt-list').hidden = !list;
+    $('pt-board').hidden = list;
+  }
+  function found(e) {
+    var q = query.trim().toLowerCase().replace(/ё/g, 'е');
+    if (!q) return true;
+    if (/^[0-9]+$/.test(q)) return String(e.z) === q;
+    if (/^[a-z]+$/.test(q)) return e.sym.toLowerCase().indexOf(q) === 0;
+    return e.name.toLowerCase().replace(/ё/g, 'е').indexOf(q) === 0;
   }
   function applyFilter() {
     EL.forEach(function (e) {
-      var ok = true;
-      if (school) ok = !!SCHOOL[e.z];
+      var ok = found(e);
+      if (ok && school) ok = !!SCHOOL[e.z];
       if (ok && catFilter && mode === 'cat') ok = e.cat === catFilter;
       cells[e.z].classList.toggle('dim', !ok);
+      cells[e.z].classList.toggle('hit', ok && !!query.trim());
+      tiles[e.z].hidden = !ok;
     });
   }
 
@@ -211,11 +243,32 @@
   function step(d) { var z = st.z + d; if (z < 1) z = 118; if (z > 118) z = 1; openStage(z, false); }
 
   /* ---------- события ---------- */
-  grid.addEventListener('click', function (ev) { var b = ev.target.closest('.cell'); if (b) openStage(+b.getAttribute('data-z'), false); });
+  function onCell(ev) {
+    var b = ev.target.closest('.cell');
+    if (!b) return;
+    if (HL.sound) HL.sound.play('tap');
+    openStage(+b.getAttribute('data-z'), false);
+  }
+  grid.addEventListener('click', onCell);
+  $('pt-list').addEventListener('click', onCell);
+  /* поиск: пока набирают — подсвечиваем, по Enter открываем первый найденный */
+  function onSearch(ev) {
+    if (!ev.target.classList.contains('pt-search')) return;
+    if (ev.type === 'input') { query = ev.target.value; applyFilter(); }
+    else if (ev.key === 'Enter') {
+      var first = EL.filter(function (e) { return found(e) && query.trim(); }).sort(function (a, b) { return (a.sym.toLowerCase() === query.trim().toLowerCase() ? -1 : 0) - (b.sym.toLowerCase() === query.trim().toLowerCase() ? -1 : 0); })[0];
+      if (first) { ev.target.blur(); openStage(first.z, false); }
+    }
+  }
+  document.addEventListener('input', onSearch);
+  document.addEventListener('keydown', onSearch);
+  document.addEventListener('hl:device', applyView);
   /* управление таблицей (и в сетке, и над ней на телефоне) */
   function onCtl(ev) {
     var cat = ev.target.closest('[data-cat]'), m = ev.target.closest('[data-m]'), sc = ev.target.closest('[data-school]');
-    if (cat) { var k = cat.getAttribute('data-cat'); catFilter = catFilter === k ? null : k; paint(); }
+    var vw = ev.target.closest('[data-view]');
+    if (vw && ev.type === 'click') { view = view === 'list' ? 'table' : 'list'; HL.store.set('ptview', view); paint(); }
+    else if (cat) { var k = cat.getAttribute('data-cat'); catFilter = catFilter === k ? null : k; paint(); }
     else if (m) { mode = m.getAttribute('data-m'); catFilter = null; paint(); }
     else if (sc && ev.type === 'change') { school = sc.checked; paint(); }
   }

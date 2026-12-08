@@ -35,7 +35,7 @@
     if (sh.extra) h += '<div class="m-note">' + HL.esc(gradesNote(sh.list)) + '</div>';
     sh.list.forEach(function (d) {
       var on = cur && cur.kind === grp && cur.def.id === d.id;
-      h += '<button type="button" class="m-item" data-id="' + d.id + '" aria-pressed="' + on + '"><span class="f">' + HL.fmt(d.formula) + '</span><span class="n">' + HL.esc(d.name) + '</span></button>';
+      h += '<button type="button" class="m-item' + (d.id === 'C60' ? ' star' : '') + '" data-id="' + d.id + '" aria-pressed="' + on + '"><span class="f">' + HL.fmt(d.formula) + '</span><span class="n">' + HL.esc(d.name) + '</span></button>';
     });
     $('m-list').innerHTML = h;
     $('m-list').classList.toggle('has-note', sh.extra);
@@ -47,6 +47,7 @@
     if (on) {
       var rb = box.getBoundingClientRect(), ro = on.getBoundingClientRect();
       if (ro.top < rb.top || ro.bottom > rb.bottom) box.scrollTop += ro.top - rb.top;
+      if (ro.left < rb.left || ro.right > rb.right) box.scrollLeft += ro.left - rb.left - (rb.width - ro.width) / 2;
     }
   }
 
@@ -107,7 +108,7 @@
   /* ---------- события ---------- */
   $('m-list').addEventListener('click', function (e) {
     var b = e.target.closest('.m-item');
-    if (b) select(grp, b.getAttribute('data-id'));
+    if (b) { if (HL.sound) HL.sound.play('tap'); select(grp, b.getAttribute('data-id')); }
   });
   $('m-groups').addEventListener('click', function (e) {
     var b = e.target.closest('[data-grp]');
@@ -146,6 +147,8 @@
   M.molecules.forEach(function (d) { if (d.id === hash) start = ['mol', d.id]; });
   M.lattices.forEach(function (d) { if (d.id === hash) start = ['lat', d.id]; });
   M.orbitals.forEach(function (d) { if (d.id === hash) start = ['orb', d.id]; });
+  /* без адреса показываем сначала самую эффектную молекулу из подходящих классу */
+  if (!start) ['C60', 'C6H6', 'C2H5OH', 'CH4', 'H2O'].some(function (id) { if (items('mol').some(function (d) { return d.id === id; })) { start = ['mol', id]; return true; } return false; });
   if (!start) { ['mol', 'lat', 'orb'].some(function (k) { var f = firstIn(k); if (f) { start = [k, f]; return true; } return false; }); }
   if (start) select(start[0], start[1], true); else renderList();
 })();

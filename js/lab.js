@@ -15,6 +15,14 @@
   var deferred = null;
 
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function snd(name, o) { if (HL.sound) HL.sound.play(name, o); }
+  /* перезапустить CSS-анимацию: тряска пробирки, вспышка реакции, «волнение» жидкости */
+  var fxTimers = {};
+  function fx(el, cls, ms) {
+    el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls);
+    clearTimeout(fxTimers[cls]);
+    fxTimers[cls] = setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
   function svg(name, attrs, parent) {
@@ -54,7 +62,7 @@
   /* ---------- пробирка ---------- */
   function renderContents() {
     var el = $('contents');
-    if (!added.length) { el.textContent = 'Пробирка пуста'; return; }
+    if (!added.length) { el.textContent = 'Пробирка пуста: нажмите на вещество или «Удиви меня»'; return; }
     el.innerHTML = 'В пробирке: ' + added.map(function (id) {
       var R = LAB.reagents[id];
       return '<b>' + (R.f ? HL.fmt(R.f) : HL.esc(R.name)) + '</b>';
@@ -123,6 +131,7 @@
   function spawnFalling(color) {
     var host = $('falling');
     var y0 = surfaceY();
+    snd('sparkle', { dur: 1.4 });
     for (var i = 0; i < 30; i++) {
       var c = svg('circle', { cx: rnd(G.x0 + 16, G.x1 - 16).toFixed(1), cy: (y0 + rnd(2, 14)).toFixed(1), r: rnd(2.2, 4.6).toFixed(1), fill: color, 'class': 'fall' }, host);
       c.style.setProperty('--dy', (G.bot - 16 - y0 - rnd(0, 22)) + 'px');
@@ -135,6 +144,8 @@
   function startGas(intensity) {
     clearInterval(gasTimer);
     if (!intensity || tube.level <= 0) return;
+    snd('fizz', { dur: intensity >= 3 ? 5 : intensity === 2 ? 3.5 : 2, gain: intensity >= 3 ? 1.3 : intensity === 2 ? 0.85 : 0.5 });
+    if (intensity >= 3) fx($('tube'), 'shake', 1800);
     var every = intensity >= 3 ? 70 : intensity === 2 ? 150 : 360;
     var dur = intensity >= 3 ? 7000 : 4800;
     var host = $('bubbles');
@@ -160,6 +171,8 @@
   }
 
   function showFlame(ms) {
+    snd('whoosh', { dur: 0.6, gain: 0.8 });
+    snd('roar', { dur: ms / 1000, gain: 0.55 });
     var f = $('flame'), s = $('steam');
     f.classList.add('on'); s.classList.add('on');
     clearTimeout(flameTimer);
@@ -169,7 +182,13 @@
   function render() {
     $('liquidG').style.transform = 'translateY(' + ((1 - tube.level) * G.h) + 'px)';
     $('liquid').style.fill = tube.color || LAB.C0;
+    $('liquid2').style.fill = tube.color || LAB.C0;
     $('liquid').style.opacity = tube.mirror ? 0.22 : 0.85;
+    $('liquid2').style.opacity = tube.mirror ? 0.1 : 0.45;
+    /* пробирка подсвечивает стол цветом того, что внутри */
+    $('glow').style.fill = tube.mirror ? '#dfe6f5' : tube.ppt || tube.color || LAB.C0;
+    $('glow').style.opacity = tube.level > 0 ? 0.55 : 0;
+    $('tube').classList.toggle('empty', !added.length);
     $('cloud').style.opacity = tube.cloudy || 0;
     $('mirror').style.opacity = tube.mirror ? 1 : 0;
     var pg = $('pptG');
@@ -188,6 +207,11 @@
   /* ---------- «наливание» ---------- */
   function animatePour(R) {
     var yEnd = Math.max(50, tube.level > 0 ? surfaceY() : G.bot - 12);
+    fx($('liquidG'), 'slosh', 2000);
+    if (R.kind === 'liquid') snd('pour', { dur: 0.85 });
+    else if (R.kind === 'drops') { snd('bubble', { delay: 0.7 }); snd('bubble', { delay: 0.92 }); snd('bubble', { delay: 1.14 }); }
+    else if (R.kind === 'solid') snd('pop', { gain: 0.25, delay: 0.7 });
+    else if (R.kind === 'gas') { snd('hiss', { dur: 1.4, gain: 0.9 }); startGas(1); }
     if (R.kind === 'liquid') {
       var r = svg('rect', { x: G.cx - 4, y: 0, width: 8, height: yEnd, rx: 4, fill: R.color, 'class': 'stream' }, $('tube'));
       r.style.opacity = .95;
@@ -261,8 +285,27 @@
     return h;
   }
 
+  /* реакция: вспышка вокруг пробирки, звук и (на телефоне) плашка с названием прямо под ней */
+  function celebrate(res) {
+    var b = $('banner');
+    if (res.status !== 'reaction') {
+      b.hidden = true;
+      if (res.status === 'noRx') snd('tap');
+      return;
+    }
+    var v = res.rule.v || {};
+    var bench = $('tube').closest('.bench');
+    bench.style.setProperty('--rx', v.ppt || v.liquid || '#2ef2c2');
+    fx(bench, 'react', 1500);
+    snd('chime', { delay: 0.1 });
+    if (v.heat >= 2) fx($('tube'), 'shake', 1600);
+    b.innerHTML = '<span>✔</span><b>' + HL.esc(res.rule.name) + '</b><em>подробнее ↓</em>';
+    b.hidden = false;
+  }
+
   function showResult(res, id) {
     var h = '';
+    celebrate(res);
     if (res.status === 'added') h = reagentCard(id);
     else if (res.status === 'reaction') h = reactionCard(res.rule);
     else if (res.status === 'pending') h = pendingCard();
@@ -325,6 +368,8 @@
     var old = $('tube').querySelectorAll('.stream, .dropper');
     Array.prototype.forEach.call(old, function (n) { n.parentNode.removeChild(n); });
     $('solids').innerHTML = '';
+    $('banner').hidden = true;
+    if (HL.sound) HL.sound.stopAll();
     render();
     placeholder();
   }
@@ -417,6 +462,20 @@
     if (run) { resetRun(); } else { clearAll(); }
   });
   $('btn-heat').addEventListener('click', heatUI);
+  /* случайный опыт из тех, где есть на что посмотреть; сразу выполняется целиком */
+  var lastRandom = '';
+  $('btn-random').addEventListener('click', function () {
+    var list = LAB.experiments.filter(function (ex) { return !ex.expect && ex.id !== lastRandom && HL.gradeMatch(ex.grades); });
+    if (!list.length) return;
+    var ex = list[Math.floor(Math.random() * list.length)];
+    lastRandom = ex.id;
+    startExperiment(ex.id);
+    autoRun();
+    var chip = $('exp-list').querySelector('[data-ex="' + ex.id + '"]');
+    if (chip) $('exp-list').scrollTo({ left: chip.offsetLeft - $('exp-list').offsetLeft - 20, behavior: 'smooth' });
+    HL.toast('Опыт: ' + ex.title);
+  });
+  $('banner').addEventListener('click', function () { $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('exp-list').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-ex]');
     if (b) startExperiment(b.getAttribute('data-ex'));
